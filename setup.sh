@@ -48,10 +48,22 @@ if [ ! -f "$ENV_FILE" ]; then
     echo -n "  Enter your bot token: "
     read -rs BOT_TOKEN
     echo ""
-    echo "DISCORD_BOT_TOKEN=$BOT_TOKEN" > "$ENV_FILE"
-    info ".env created"
+
+    echo ""
+    warn "Your Discord User ID required (for authorization)."
+    warn "Find it: Discord Settings → Advanced → Developer Mode ON"
+    warn "  → Right-click your username → Copy User ID"
+    echo -n "  Enter your Discord user ID: "
+    read -r USER_ID
+    echo ""
+
+    printf 'DISCORD_BOT_TOKEN=%s\nALLOWED_USER_IDS=%s\n' "$BOT_TOKEN" "$USER_ID" > "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
+    info ".env created (permissions: owner-only)"
 else
     warn ".env already exists, skipping token setup"
+    # [H5 FIX] Ensure secure permissions on existing .env
+    chmod 600 "$ENV_FILE"
 fi
 
 # ── 6. Register launchd ───────────────────────────────────────────────────────

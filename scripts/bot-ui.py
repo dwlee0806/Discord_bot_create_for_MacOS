@@ -17,7 +17,8 @@ from datetime import datetime
 
 # ── Constants ──────────────────────────────────────────────────────────────────
 PLIST_LABEL    = "com.discord-bot-controller.agent"
-CAFFEINATE_PID = "/tmp/discord-bot-caffeinate.pid"
+# [M6 FIX] PID file in user dir, not world-writable /tmp
+CAFFEINATE_PID = str(BASE_DIR / "caffeinate.pid")
 BASE_DIR       = Path.home() / ".discord-bot-controller"
 LOG_FILE       = BASE_DIR / "logs" / "discord-bridge.log"
 

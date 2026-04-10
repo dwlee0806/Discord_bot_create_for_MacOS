@@ -39,8 +39,8 @@ Discord (phone / anywhere)
 ## Setup (one command)
 
 ```bash
-git clone https://github.com/dwlee0806/Discord_bot_create_for_MacOS.git
-cd Discord_bot_create_for_MacOS
+git clone https://github.com/dwlee0806/discord-agent-gateway-for-ClaudeCode.git
+cd discord-agent-gateway-for-ClaudeCode
 bash setup.sh
 ```
 
@@ -91,11 +91,21 @@ Open **Discord Bot Controller.app** from your Desktop to:
 └── uploads/              # files sent via Discord
 ```
 
-## Security note
+## Security
 
-- Your bot token is stored locally in `~/.discord-bot-controller/.env`
-- Never commit `.env` to version control
-- Consider restricting the bot to specific channels or users for sensitive setups
+**Authorization (required)**: Only users listed in `ALLOWED_USER_IDS` can interact with the bot. Without this, all commands are rejected. This prevents unauthorized users from accessing Claude Code on your Mac.
+
+```env
+# .env
+ALLOWED_USER_IDS=123456789012345678,987654321098765432
+```
+
+**Other safeguards built-in:**
+- `.env` file is `chmod 600` (owner-only readable)
+- File uploads are sanitized (no path traversal), size-limited (10MB), and auto-cleaned after 24h
+- Error messages to Discord are generic — full details stay in local logs only
+- Per-user cooldown (30s) prevents command spam
+- Logs record only metadata (user ID, message length), not message content
 
 ---
 
@@ -161,4 +171,4 @@ Everything else — Discord connection, file uploads, session tracking, the Desk
 
 ---
 
-Made & distributed by [dwlee08](https://github.com/dwlee0806) · sjeff.dulee@gmail.com
+Made & distributed by [dwlee08](https://github.com/dwlee0806)
