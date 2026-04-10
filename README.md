@@ -99,4 +99,66 @@ Open **Discord Bot Controller.app** from your Desktop to:
 
 ---
 
+## Using a different AI agent
+
+The bridge is not limited to Claude Code. Only **one function** in `scripts/discord-bridge.py` needs to be changed — `run_claude()`.
+
+Find this block:
+
+```python
+async def run_claude(prompt: str, continue_session: bool = False, cwd: str = DEFAULT_CWD) -> str:
+    cmd = [CLAUDE_BIN, "-p"]
+    if continue_session:
+        cmd.append("--continue")
+    cmd.append(prompt)
+    ...
+```
+
+Replace the `cmd` list with your agent's CLI. Examples:
+
+### Aider
+
+```python
+cmd = ["aider", "--message", prompt, "--yes", "--no-pretty"]
+# Note: --continue is not applicable, remove continue_session logic
+```
+
+### Gemini CLI
+
+```python
+cmd = ["gemini", "-p", prompt]
+```
+
+### OpenAI API (direct)
+
+```python
+import openai
+# Replace run_claude entirely:
+async def run_claude(prompt: str, **kwargs) -> str:
+    client = openai.AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
+    response = await client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": prompt}]
+    )
+    return response.choices[0].message.content
+```
+
+### Anthropic API (direct, no Claude Code CLI needed)
+
+```python
+import anthropic
+async def run_claude(prompt: str, **kwargs) -> str:
+    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    message = client.messages.create(
+        model="claude-opus-4-5",
+        max_tokens=4096,
+        messages=[{"role": "user", "content": prompt}]
+    )
+    return message.content[0].text
+```
+
+Everything else — Discord connection, file uploads, session tracking, the Desktop UI, launchd auto-start — stays exactly the same.
+
+---
+
 Made & distributed by [dwlee08](https://github.com/dwlee0806) · sjeff.dulee@gmail.com
