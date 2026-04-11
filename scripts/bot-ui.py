@@ -17,9 +17,10 @@ from datetime import datetime
 
 # ── Constants ──────────────────────────────────────────────────────────────────
 PLIST_LABEL    = "com.discord-bot-controller.agent"
+BASE_DIR       = Path.home() / ".discord-bot-controller"
+PLIST_PATH     = Path.home() / "Library/LaunchAgents" / f"{PLIST_LABEL}.plist"
 # [M6 FIX] PID file in user dir, not world-writable /tmp
 CAFFEINATE_PID = str(BASE_DIR / "caffeinate.pid")
-BASE_DIR       = Path.home() / ".discord-bot-controller"
 LOG_FILE       = BASE_DIR / "logs" / "discord-bridge.log"
 
 C_BG       = "#0d1117"
@@ -49,9 +50,9 @@ def is_caffeinate_running() -> bool:
 
 def toggle_bot():
     if is_bot_running():
-        subprocess.run(["launchctl", "stop", PLIST_LABEL])
+        subprocess.run(["launchctl", "unload", str(PLIST_PATH)])
     else:
-        subprocess.run(["launchctl", "start", PLIST_LABEL])
+        subprocess.run(["launchctl", "load", str(PLIST_PATH)])
     app.after(700, app.refresh)
 
 def toggle_caffeinate():
@@ -64,8 +65,9 @@ def toggle_caffeinate():
             pass
     else:
         proc = subprocess.Popen(
-            ["caffeinate", "-i"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            ["caffeinate", "-dims"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            start_new_session=True
         )
         Path(CAFFEINATE_PID).write_text(str(proc.pid))
     app.after(400, app.refresh)
@@ -91,7 +93,7 @@ class App(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title("Discord Bot Controller")
-        self.geometry("340x450")
+        self.geometry("340x500")
         self.resizable(False, False)
         self.configure(fg_color=C_BG)
         self._build_ui()
